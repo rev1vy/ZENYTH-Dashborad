@@ -1,0 +1,583 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ==========================================================================
+   ZENYTH MEMBER PLATFORM — PHASE 01 GLOBAL DESIGN SYSTEM
+   50% Apple luxury · 30% modern editorial · 20% competitive identity
+   Strictly scoped under .zenyth-app so the public landing page stays isolated.
+   ========================================================================== */
+
+:root {
+  /* Typography System */
+  --font-display: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Centralized Rounded Design Language */
+  --radius-workspace: 28px;
+  --radius-feature: 26px;
+  --radius-shell: 26px;
+  --radius-card: 22px;
+  --radius-dialog: 22px;
+  --radius-control: 14px;
+  --radius-input: 13px;
+  --radius-pill: 9999px;
+
+  /* Consolidated Physical Motion Timing Tokens */
+  --motion-press: 90ms;
+  --motion-fast: 140ms;
+  --motion-minor: 160ms;
+  --motion-menu: 180ms;
+  --motion-page: 220ms;
+  --motion-dialog: 240ms;
+  --motion-slide: 280ms;
+  --motion-expand: 320ms;
+  --motion-genie: 320ms;
+  --motion-shared: 380ms;
+  --motion-counter: 520ms;
+  --ease-zenyth: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Porcelain — Light Mode (Warm Ivory Canvas + Crisp Porcelain Translucent Material) */
+  --z-canvas: #ECE9E2;
+  --z-bg: #F6F4EF;
+  --z-nav: #EEECE5;
+  --z-dock: rgba(252, 251, 248, 0.975);
+  --z-dock-top: rgba(255, 254, 252, 0.985);
+  --z-dock-bottom: rgba(247, 245, 240, 0.975);
+  --z-dock-secondary: rgba(251, 249, 245, 0.975);
+  --z-dock-stroke: rgba(20, 20, 22, 0.085);
+  --z-dock-sheen: rgba(255, 255, 255, 0.92);
+  --z-dock-active-bg: #161618;
+  --z-dock-active-fg: #EDEAE2;
+  --z-dock-hover: rgba(20, 20, 22, 0.055);
+  --z-dock-explore: rgba(20, 20, 22, 0.09);
+  --z-nav-item-active: #FFFFFF;
+  --z-surface: #FFFFFF;
+  --z-surface-elevated: #F2EFE9;
+  --z-surface-hover: #E7E4DC;
+  --z-floating: rgba(252, 250, 246, 0.92);
+  --z-topbar: rgba(246, 244, 239, 0.80);
+
+  --z-text: #141416;
+  --z-text-secondary: #484642;
+  --z-text-muted: #6C6962;
+
+  /* Delicate tonal boundaries (avoid harsh dark outlines) */
+  --z-border: rgba(20, 20, 22, 0.08);
+  --z-border-strong: rgba(20, 20, 22, 0.13);
+  --z-border-subtle: rgba(20, 20, 22, 0.055);
+  --z-inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --z-inner-highlight-soft: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+
+  /* Selective Crimson Accent */
+  --z-accent: #C1121F;
+  --z-accent-hover: #A50E1A;
+  --z-accent-soft: rgba(193, 18, 31, 0.09);
+
+  /* Refined Ambient Shadows */
+  --z-shadow-sm: 0 1px 2px rgba(20, 20, 22, 0.04), 0 4px 12px -4px rgba(20, 20, 22, 0.06);
+  --z-shadow-md: 0 12px 32px -10px rgba(20, 20, 22, 0.10), 0 2px 8px -2px rgba(20, 20, 22, 0.04);
+  --z-shadow-card: 0 20px 44px -18px rgba(20, 20, 22, 0.13), 0 4px 12px -4px rgba(20, 20, 22, 0.05);
+  --z-shadow-floating: 0 22px 48px -14px rgba(20, 20, 22, 0.14), 0 4px 14px -4px rgba(20, 20, 22, 0.06);
+  --z-shadow-dock: 0 16px 38px -12px rgba(20, 20, 22, 0.12), 0 3px 10px -3px rgba(20, 20, 22, 0.05);
+}
+
+.dark {
+  /* Obsidian — Refined Lighter Graphite-Glass (Canvas #101012 · Graphite #29292D · Elevated #38383D) */
+  --z-canvas: #101012;
+  --z-bg: #151518;
+  --z-nav: #1E1E22;
+  --z-dock: rgba(43, 43, 48, 0.97);
+  --z-dock-top: rgba(50, 50, 56, 0.975);
+  --z-dock-bottom: rgba(39, 39, 44, 0.965);
+  --z-dock-secondary: rgba(43, 43, 48, 0.97);
+  --z-dock-stroke: rgba(255, 255, 255, 0.105);
+  --z-dock-sheen: rgba(255, 255, 255, 0.15);
+  --z-dock-active-bg: #EDEAE2;
+  --z-dock-active-fg: #111113;
+  --z-dock-hover: rgba(255, 255, 255, 0.065);
+  --z-dock-explore: #38383D;
+  --z-nav-item-active: #38383D;
+  --z-surface: #1D1D20;
+  --z-surface-elevated: #29292D;
+  --z-surface-hover: #38383D;
+  --z-floating: rgba(43, 43, 48, 0.93);
+  --z-topbar: rgba(21, 21, 24, 0.80);
+
+  /* High-readability Warm Ivory text hierarchy */
+  --z-text: #EDEAE2;
+  --z-text-secondary: #C4C1BA;
+  --z-text-muted: #A1A1AA;
+
+  /* Whisper-quiet boundaries + delicate directional edge highlights */
+  --z-border: rgba(237, 234, 226, 0.085);
+  --z-border-strong: rgba(237, 234, 226, 0.14);
+  --z-border-subtle: rgba(237, 234, 226, 0.055);
+  --z-inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.105);
+  --z-inner-highlight-soft: inset 0 1px 0 rgba(255, 255, 255, 0.065);
+
+  /* Selective Crimson Accent */
+  --z-accent: #C1121F;
+  --z-accent-hover: #D91B29;
+  --z-accent-soft: rgba(193, 18, 31, 0.16);
+
+  /* Controlled, Lighter Ambient Shadows (no muddy heavy blacks) */
+  --z-shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.24), 0 1px 2px rgba(0, 0, 0, 0.18);
+  --z-shadow-md: 0 12px 30px -10px rgba(0, 0, 0, 0.44), 0 3px 10px -3px rgba(0, 0, 0, 0.26);
+  --z-shadow-card: 0 18px 44px -16px rgba(0, 0, 0, 0.54), 0 4px 14px -4px rgba(0, 0, 0, 0.30);
+  --z-shadow-floating: 0 22px 52px -14px rgba(0, 0, 0, 0.62), 0 6px 18px -6px rgba(0, 0, 0, 0.36);
+  --z-shadow-dock: 0 16px 38px -12px rgba(0, 0, 0, 0.52), 0 4px 14px -4px rgba(0, 0, 0, 0.30);
+}
+
+/* Base App Shell Root */
+.zenyth-app {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.55;
+  background-color: var(--z-canvas);
+  color: var(--z-text);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+/* ==========================================================================
+   TACTILE MATERIAL SURFACES (Tonal separation + inner highlight + ambient depth)
+   ========================================================================== */
+
+.z-material-card {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--z-surface) 100%, white 2%) 0%,
+    var(--z-surface) 100%
+  );
+  border: 1px solid var(--z-border);
+  box-shadow: var(--z-inner-highlight), var(--z-shadow-sm);
+}
+
+.dark .z-material-card {
+  background: linear-gradient(180deg, #212124 0%, #1C1C1E 100%);
+}
+
+.z-material-feature {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--z-surface) 100%, white 3%) 0%,
+    var(--z-surface) 100%
+  );
+  border: 1px solid var(--z-border);
+  box-shadow: var(--z-inner-highlight), var(--z-shadow-md);
+}
+
+.dark .z-material-feature {
+  background: linear-gradient(180deg, #232326 0%, #1C1C1F 100%);
+}
+
+.z-material-elevated {
+  background-color: var(--z-surface-elevated);
+  border: 1px solid var(--z-border-subtle);
+  box-shadow: var(--z-inner-highlight-soft);
+}
+
+.z-material-floating {
+  background-color: var(--z-floating);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  border: 1px solid var(--z-border-strong);
+  box-shadow: var(--z-inner-highlight), var(--z-shadow-floating);
+}
+
+.z-material-workspace {
+  background-color: var(--z-bg);
+  border: 1px solid var(--z-border-subtle);
+  box-shadow: var(--z-inner-highlight-soft), var(--z-shadow-sm);
+}
+
+.dark .z-material-workspace {
+  background: radial-gradient(
+      900px 420px at 18% -8%,
+      rgba(237, 234, 226, 0.025) 0%,
+      transparent 70%
+    ),
+    var(--z-bg);
+}
+
+.z-material-nav {
+  background-color: var(--z-nav);
+  border: 1px solid var(--z-border-subtle);
+  box-shadow: var(--z-inner-highlight-soft);
+}
+
+.z-material-dock,
+.z-adaptive-dock {
+  background: linear-gradient(
+    180deg,
+    var(--z-dock-top) 0%,
+    var(--z-dock-bottom) 100%
+  );
+  backdrop-filter: blur(16px) saturate(135%);
+  -webkit-backdrop-filter: blur(16px) saturate(135%);
+  border: 1px solid var(--z-dock-stroke);
+  box-shadow:
+    inset 0 1px 0 var(--z-dock-sheen),
+    var(--z-shadow-dock);
+}
+
+.z-adaptive-svg-surface {
+  filter: drop-shadow(0 16px 28px rgba(20, 20, 22, 0.11))
+    drop-shadow(0 3px 8px rgba(20, 20, 22, 0.05));
+}
+
+.dark .z-adaptive-svg-surface {
+  filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.44))
+    drop-shadow(0 4px 10px rgba(0, 0, 0, 0.24));
+}
+
+.z-adaptive-panel {
+  background: linear-gradient(
+    180deg,
+    var(--z-dock-top) 0%,
+    var(--z-dock-bottom) 100%
+  );
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid var(--z-dock-stroke);
+  box-shadow:
+    inset 0 1px 0 var(--z-dock-sheen),
+    var(--z-shadow-floating);
+}
+
+.z-adaptive-tooltip {
+  background: linear-gradient(
+    180deg,
+    var(--z-dock-top) 0%,
+    var(--z-dock-bottom) 100%
+  );
+  border: 1px solid var(--z-dock-stroke);
+  box-shadow:
+    inset 0 1px 0 var(--z-dock-sheen),
+    0 10px 24px -8px rgba(20, 20, 22, 0.14);
+}
+
+.dark .z-adaptive-tooltip {
+  box-shadow:
+    inset 0 1px 0 var(--z-dock-sheen),
+    0 12px 28px -8px rgba(0, 0, 0, 0.48);
+}
+
+/* ==========================================================================
+   OVERVIEW PERSONAL HOME — CAPSULE & TRANSLUCENT LAYERED MATERIALS
+   Tonal separation + delicate inner highlights instead of heavy borders
+   ========================================================================== */
+
+.z-overview-surface {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(249, 247, 242, 0.94) 100%
+  );
+  backdrop-filter: blur(20px) saturate(135%);
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    0 0 0 1px rgba(20, 20, 22, 0.045),
+    0 12px 28px -16px rgba(20, 20, 22, 0.085),
+    0 2px 8px -3px rgba(20, 20, 22, 0.04);
+}
+
+.dark .z-overview-surface {
+  background: linear-gradient(
+    180deg,
+    rgba(40, 40, 45, 0.80) 0%,
+    rgba(29, 29, 33, 0.88) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    0 0 0 1px rgba(255, 255, 255, 0.035),
+    0 14px 32px -18px rgba(0, 0, 0, 0.40),
+    0 3px 10px -4px rgba(0, 0, 0, 0.20);
+}
+
+.z-capsule {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.97) 0%,
+    rgba(248, 246, 241, 0.94) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    0 0 0 1px rgba(20, 20, 22, 0.048),
+    0 6px 18px -10px rgba(20, 20, 22, 0.075),
+    0 1px 3px rgba(20, 20, 22, 0.03);
+}
+
+.dark .z-capsule {
+  background: linear-gradient(
+    180deg,
+    rgba(43, 43, 49, 0.78) 0%,
+    rgba(33, 33, 38, 0.88) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.085),
+    0 0 0 1px rgba(255, 255, 255, 0.035),
+    0 8px 20px -12px rgba(0, 0, 0, 0.36),
+    0 2px 5px rgba(0, 0, 0, 0.16);
+}
+
+.z-capsule-interactive {
+  transition:
+    transform 180ms var(--ease-out-expo),
+    box-shadow 180ms var(--ease-out-expo),
+    background-color 180ms var(--ease-out-expo);
+}
+
+.z-capsule-interactive:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 0 0 1px rgba(20, 20, 22, 0.08),
+    0 10px 22px -12px rgba(20, 20, 22, 0.105),
+    0 2px 6px rgba(20, 20, 22, 0.04);
+}
+
+.dark .z-capsule-interactive:hover {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.125),
+    0 0 0 1px rgba(237, 234, 226, 0.085),
+    0 11px 24px -12px rgba(0, 0, 0, 0.44),
+    0 2px 7px rgba(0, 0, 0, 0.22);
+}
+
+.z-capsule-interactive:active {
+  transform: translateY(0) scale(0.982);
+  transition-duration: var(--motion-press);
+}
+
+.z-capsule-active {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 1) 0%,
+    rgba(244, 241, 234, 0.98) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 0 0 1.25px rgba(20, 20, 22, 0.18),
+    0 10px 22px -12px rgba(20, 20, 22, 0.11);
+}
+
+.dark .z-capsule-active {
+  background: linear-gradient(
+    180deg,
+    rgba(55, 55, 62, 0.92) 0%,
+    rgba(42, 42, 48, 0.96) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    0 0 0 1.25px rgba(237, 234, 226, 0.22),
+    0 10px 24px -12px rgba(0, 0, 0, 0.44);
+}
+
+.z-capsule-claim-sync {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    0 0 0 1.5px rgba(20, 20, 22, 0.22),
+    0 10px 22px -12px rgba(20, 20, 22, 0.12);
+}
+
+.dark .z-capsule-claim-sync {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 0 0 1.5px rgba(237, 234, 226, 0.28),
+    0 10px 24px -12px rgba(0, 0, 0, 0.46);
+}
+
+.z-capsule-well {
+  background: rgba(20, 20, 22, 0.048);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+.dark .z-capsule-well {
+  background: rgba(255, 255, 255, 0.065);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.z-daily-today-node {
+  background: linear-gradient(180deg, #ffffff 0%, #f5f2eb 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 0 0 1.75px #141416,
+    0 8px 18px -8px rgba(20, 20, 22, 0.16);
+}
+
+.dark .z-daily-today-node {
+  background: linear-gradient(180deg, rgba(64, 64, 72, 0.96) 0%, rgba(44, 44, 50, 0.96) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 0 0 1.75px #EDEAE2,
+    0 0 16px -4px rgba(237, 234, 226, 0.22),
+    0 8px 18px -8px rgba(0, 0, 0, 0.44);
+}
+
+.z-overview-apple-type {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', system-ui, sans-serif;
+}
+
+@keyframes zenythRewardConfirm {
+  0% {
+    transform: scale(0.9);
+  }
+  55% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.z-reward-confirm-pop {
+  animation: zenythRewardConfirm 340ms var(--ease-out-expo) both;
+}
+
+/* Integrated subtle scrollbars inside the member platform */
+.zenyth-app ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.zenyth-app ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.zenyth-app ::-webkit-scrollbar-thumb {
+  background: var(--z-border-strong);
+  border-radius: 9999px;
+}
+
+.zenyth-app ::-webkit-scrollbar-thumb:hover {
+  background: var(--z-text-muted);
+}
+
+/* Accessible focus ring */
+.zenyth-app :focus-visible:not(.z-bare-input) {
+  outline: 2px solid var(--z-accent);
+  outline-offset: 2px;
+}
+
+.zenyth-app .z-bare-input:focus-visible {
+  outline: none;
+}
+
+/* Smooth compositor-only page & Adaptive Dock choreography */
+@keyframes zenythPageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.zenyth-page-enter {
+  animation: zenythPageEnter 200ms var(--ease-out-expo) both;
+}
+
+@keyframes zenythPageEnterBack {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.zenyth-page-enter-back {
+  animation: zenythPageEnterBack 180ms var(--ease-out-expo) both;
+}
+
+@keyframes zenythDockItemIn {
+  from {
+    opacity: 0;
+    transform: translate3d(-5px, 3px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.zenyth-dock-item-in {
+  animation: zenythDockItemIn 210ms var(--ease-out-expo) both;
+}
+
+@keyframes zenythMenuPop {
+  from {
+    opacity: 0;
+    transform: translateY(5px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.zenyth-menu-pop {
+  animation: zenythMenuPop 175ms var(--ease-out-expo) both;
+}
+
+@keyframes zenythSheetUp {
+  from {
+    opacity: 0.4;
+    transform: translateY(26px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.zenyth-sheet-up {
+  animation: zenythSheetUp 220ms var(--ease-out-expo) both;
+}
+
+/* Reduced motion compliance */
+@media (prefers-reduced-motion: reduce) {
+  .zenyth-app *,
+  .zenyth-app *::before,
+  .zenyth-app *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.zenyth-reduced-motion *,
+.zenyth-reduced-motion *::before,
+.zenyth-reduced-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}

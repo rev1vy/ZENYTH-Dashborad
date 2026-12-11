@@ -1,0 +1,6 @@
+{
+  "name": "Zenyth — Member Platform",
+  "description": "Competitive gaming community operating system for Zenyth members — featuring digital member credentials, combat rankings, academy training, merit, tournaments, rewards, and role-based governance.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
