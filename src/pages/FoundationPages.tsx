@@ -15,6 +15,7 @@ import {
 import { usePlatform } from '../context/PlatformContext';
 import { Button, PageHeader, StatusText, Surface } from '../components/ui/Primitives';
 import { ZenythTokenIcon } from '../components/navigation/NavIcons';
+import { MemberPresenceSummary } from '../components/identity';
 
 /**
  * Clearly identified page foundations for newly mapped hybrid navigation destinations.
@@ -381,7 +382,8 @@ export function AccountSettingsFoundationPage() {
 }
 
 export function ConnectionsSettingsFoundationPage() {
-  const { currentMember, openAuth } = usePlatform();
+  const { currentMember, openAuth, getMemberIdentity } = usePlatform();
+  const identity = getMemberIdentity(currentMember.id);
 
   return (
     <div className="space-y-6 max-w-3xl">
@@ -390,6 +392,8 @@ export function ConnectionsSettingsFoundationPage() {
         subtitle="External identity bindings · Shown from local demo fixtures until Discord and Roblox OAuth backend services are live."
       />
 
+      <MemberPresenceSummary identity={identity} variant="detailed" />
+
       <Surface padding="lg" className="divide-y divide-[var(--z-border)]">
         <div className="pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start gap-2.5">
@@ -397,14 +401,18 @@ export function ConnectionsSettingsFoundationPage() {
             <div>
               <p className="text-[14px] font-semibold text-[var(--z-text)]">Discord Account</p>
               <p className="font-mono-tabular text-xs text-[var(--z-text-secondary)] mt-0.5">
-                {currentMember.discordHandle}
+                {identity?.discord.username || currentMember.discordHandle}
               </p>
               <p className="text-xs text-[var(--z-text-muted)] mt-1">
-                Simulated fixture state. Live Discord bot synchronization is not active in this frontend preview.
+                {identity?.isLive
+                  ? 'Connected to live Discord identity & presence service.'
+                  : 'Simulated fixture state. Live Discord bot synchronization is not active in this frontend preview.'}
               </p>
             </div>
           </div>
-          <StatusText tone="neutral">Demo Linked</StatusText>
+          <StatusText tone={identity?.discord.linkStatus === 'linked' ? 'positive' : 'neutral'}>
+            {identity?.discord.linkStatus === 'linked' ? 'Linked' : 'Demo Linked'}
+          </StatusText>
         </div>
 
         <div className="pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -413,14 +421,18 @@ export function ConnectionsSettingsFoundationPage() {
             <div>
               <p className="text-[14px] font-semibold text-[var(--z-text)]">Roblox Account</p>
               <p className="font-mono-tabular text-xs text-[var(--z-text-secondary)] mt-0.5">
-                {currentMember.robloxHandle}
+                {identity?.roblox.username || currentMember.robloxHandle}
               </p>
               <p className="text-xs text-[var(--z-text-muted)] mt-1">
-                Simulated fixture state. Ownership verification will run through the backend onboarding flow.
+                {identity?.isLive && identity.roblox.linkStatus === 'linked'
+                  ? 'Verified Roblox profile connected. Current game visibility honors your Roblox privacy settings.'
+                  : 'Simulated fixture state. Ownership verification will run through the backend onboarding flow.'}
               </p>
             </div>
           </div>
-          <StatusText tone="neutral">Demo Linked</StatusText>
+          <StatusText tone={identity?.roblox.linkStatus === 'linked' ? 'positive' : 'neutral'}>
+            {identity?.roblox.linkStatus === 'linked' ? 'Linked' : 'Demo Linked'}
+          </StatusText>
         </div>
       </Surface>
 

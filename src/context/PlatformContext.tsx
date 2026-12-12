@@ -104,6 +104,20 @@ import type {
   TrainingSession,
   ZenythEvent,
 } from '../types/zenyth';
+import {
+  buildFallbackExternalIdentity,
+  createServiceRegistry,
+  getIntegrationModes,
+  mapRyujinEventToZenythEvent,
+  mapRyujinQuestToMeritQuest,
+  normalizeEconomySnapshot,
+  sanitizeExternalIdentity,
+  setInMemoryAuthToken,
+  type IntegrationModesSummary,
+  type MemberExternalIdentity,
+  type MemberPresencePrivacy,
+  type ZenythServiceRegistry,
+} from '../integrations';
 
 const PREF_THEME_KEY = 'zenyth_ui_theme';
 const PREF_DOCK_EXPANDED_KEY = 'zenyth_ui_dock_expanded';
@@ -237,6 +251,17 @@ interface PlatformContextValue {
   // Provost Restricted Actions
   updateProvostCaseStatus: (caseId: string, status: ProvostCase['status'], note: string) => void;
   addProvostEvidence: (caseId: string, label: string, type: ProvostCase['evidenceItems'][number]['type']) => void;
+
+  // Multi-Developer Integration Layer (Mayank / Beastspace / Stupid)
+  services: ZenythServiceRegistry;
+  integrationModes: IntegrationModesSummary;
+  memberIdentities: Record<string, MemberExternalIdentity>;
+  getMemberIdentity: (memberId: string) => MemberExternalIdentity | null;
+  updateMemberPrivacy: (privacy: Partial<MemberPresencePrivacy>) => Promise<void>;
+  linkRobloxIdentity: (robloxHandleOrId: string) => Promise<{ ok: boolean; message?: string }>;
+  unlinkRobloxIdentity: () => Promise<void>;
+  linkRyujinWebsiteAccount: (uid: string, token: string) => Promise<{ ok: boolean; message: string }>;
+  setSessionAuthToken: (token: string | null) => void;
 }
 
 const PlatformContext = createContext<PlatformContextValue | null>(null);
@@ -255,7 +280,15 @@ function getInitialBool(key: string, fallback: boolean): boolean {
   return fallback;
 }
 
-export function PlatformProvider({ children }: { children: React.ReactNode }) {
+export function PlatformProvider({
+  children,
+  registry,
+}: {
+  children: React.ReactNode;
+  registry?: ZenythServiceRegistry;
+}) {
+  const services = useMemo(() => registry ?? createServiceRegistry(), [registry]);
+  const integrationModes = useMemo(() => getIntegrationModes(services), [services]);
   const [theme, setThemeState] = useState<ThemeMode>(getInitialTheme);
   // Default desktop Adaptive Dock state is State A — Compact (dockExpanded = false)
   const [dockExpanded, setDockExpandedState] = useState<boolean>(() =>
@@ -308,7 +341,7 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
   const [trainers] = useState<TrainerProfile[]>(DEMO_TRAINERS);
   const [trainingSessions, setTrainingSessions] = useState<TrainingSession[]>(DEMO_TRAINING_SESSIONS);
   const [trainingRequests, setTrainingRequests] = useState<TrainingRequest[]>(DEMO_TRAINING_REQUESTS);
-  const [meritQuests] = useState<MeritQuest[]>(DEMO_MERIT_QUESTS);
+  const [meritQuests, setMeritQuests] = useState<MeritQuest[]>(DEMO_MERIT_QUESTS);
   const [meritSubmissions, setMeritSubmissions] = useState<MeritSubmission[]>(DEMO_MERIT_SUBMISSIONS);
   const [checkedInToday, setCheckedInToday] = useState(false);
   const [dailyStreak, setDailyStreak] = useState(4);
@@ -326,8 +359,8 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
     1, 2, 3, 4,
   ]);
   const [battlePassClaimedPremiumTiers, setBattlePassClaimedPremiumTiers] = useState<number[]>([]);
-  const battlePassPremiumUnlocked = false;
-  const cosmeticCatalog = DEMO_COSMETIC_CATALOG;
+  const [battlePassPremiumUnlocked, setBattlePassPremiumUnlocked] = useState(false);
+  const [cosmeticCatalog, setCosmeticCatalog] = useState<CosmeticCatalogItem[]>(DEMO_COSMETIC_CATALOG);
   const [ownedCosmeticRecords, setOwnedCosmeticRecords] =
     useState<OwnedCosmeticRecord[]>(INITIAL_OWNED_COSMETICS);
   const [ownedCosmetics, setOwnedCosmetics] = useState<string[]>([
@@ -352,12 +385,139 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
   const [provostCases, setProvostCases] = useState<ProvostCase[]>(DEMO_PROVOST_CASES);
   const [notifications, setNotifications] = useState<NotificationItem[]>(DEMO_NOTIFICATIONS);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
+  const [memberIdentities, setMemberIdentities] = useState<Record<string, MemberExternalIdentity>>({});
 
   const permissions = useMemo(() => ROLE_PERMISSIONS[demoRole], [demoRole]);
   const currentMember = useMemo(
     () => members.find((m) => m.id === 'mem-rev') ?? members[0],
     [members]
   );
+
+  const memberIdsKey = useMemo(() => members.map((m) => m.id).join(','), [members]);
+
+  // Live service hydration: runs strictly when each developer's backend URL is configured.
+  // In default demo mode, zero network requests fire and existing fixtures remain authoritative.
+  useEffect(() => {
+    if (services.ryujin.mode !== 'live') return;
+    const controller = new AbortController();
+    void (async () => {
+      try {
+        const [questsRes, eventsRes] = await Promise.allSettled([
+          services.ryujin.listQuests(controller.signal),
+          services.ryujin.listEvents({ status: 'scheduled', limit: 50, signal: controller.signal }),
+        ]);
+        if (controller.signal.aborted) return;
+        if (questsRes.status === 'fulfilled' && questsRes.value.length > 0) {
+          setMeritQuests(questsRes.value.map(mapRyujinQuestToMeritQuest));
+        }
+        if (eventsRes.status === 'fulfilled' && eventsRes.value.length > 0) {
+          setEvents(eventsRes.value.map(mapRyujinEventToZenythEvent));
+        }
+      } catch {
+        // Keep demo fallback state if live Ryujin backend is unreachable
+      }
+    })();
+    return () => controller.abort();
+  }, [services]);
+
+  useEffect(() => {
+    if (services.presence.mode !== 'live') return;
+    const ids = memberIdsKey ? memberIdsKey.split(',') : [];
+    const unsubscribe = services.presence.subscribeToPresence(ids, (batch) => {
+      setMemberIdentities((prev) => {
+        const next = { ...prev };
+        for (const [id, rawIdentity] of Object.entries(batch)) {
+          const member = members.find((m) => m.id === id);
+          next[id] = sanitizeExternalIdentity(rawIdentity, {
+            isClassifiedRankX: member?.combatRank === 'X',
+          });
+        }
+        return next;
+      });
+    });
+    return unsubscribe;
+  }, [services, memberIdsKey, members]);
+
+  useEffect(() => {
+    if (services.economy.mode !== 'live') return;
+    const controller = new AbortController();
+    void (async () => {
+      try {
+        const [snapshotRes, catalogRes, rewardsRes] = await Promise.allSettled([
+          services.economy.getProfileSnapshot(currentMember.id, controller.signal),
+          services.economy.getShopCatalog(controller.signal),
+          services.economy.getRewardsLedger(currentMember.id, controller.signal),
+        ]);
+        if (controller.signal.aborted) return;
+        if (snapshotRes.status === 'fulfilled' && snapshotRes.value) {
+          const normalized = normalizeEconomySnapshot(snapshotRes.value, {
+            memberId: currentMember.id,
+            tokenBalance: currentMember.tokenBalance ?? 0,
+            memberLevel: currentMember.memberLevel ?? 1,
+            memberXp,
+            memberXpTarget,
+            seasonXp,
+            battlePassPremiumUnlocked,
+            battlePassClaimedFreeTiers,
+            battlePassClaimedPremiumTiers,
+            checkedInToday,
+            dailyStreak,
+            dailyBestStreak,
+            claimedMilestoneDays,
+            dailyClaimHistory,
+            claimedMissionIds,
+            achievements: currentMember.achievements,
+            tokenTransactions,
+            ownedCosmetics: ownedCosmeticRecords,
+            equippedFrame,
+            equippedBackground,
+            equippedEffect,
+            selectedTitle: currentMember.selectedTitle ?? null,
+          });
+          setMemberXp(normalized.memberXp);
+          setSeasonXp(normalized.seasonXp);
+          setBattlePassPremiumUnlocked(normalized.battlePassPremiumUnlocked);
+          setBattlePassClaimedFreeTiers(normalized.battlePassClaimedFreeTiers);
+          setBattlePassClaimedPremiumTiers(normalized.battlePassClaimedPremiumTiers);
+          setCheckedInToday(normalized.checkedInToday);
+          setDailyStreak(normalized.dailyStreak);
+          setDailyBestStreak(normalized.dailyBestStreak);
+          setClaimedMilestoneDays(normalized.claimedMilestoneDays);
+          setDailyClaimHistory(normalized.dailyClaimHistory);
+          setClaimedMissionIds(normalized.claimedMissionIds);
+          setTokenTransactions(normalized.tokenTransactions);
+          setOwnedCosmeticRecords(normalized.ownedCosmetics);
+          setEquippedFrame(normalized.equippedFrame);
+          setEquippedBackground(normalized.equippedBackground);
+          setEquippedEffect(normalized.equippedEffect);
+          setMembers((prev) =>
+            prev.map((m) =>
+              m.id === currentMember.id
+                ? {
+                    ...m,
+                    tokenBalance: normalized.tokenBalance,
+                    memberLevel: normalized.memberLevel,
+                    selectedTitle: normalized.selectedTitle ?? m.selectedTitle,
+                    achievements: normalized.achievements,
+                  }
+                : m
+            )
+          );
+        }
+        if (catalogRes.status === 'fulfilled' && catalogRes.value?.items?.length) {
+          setCosmeticCatalog(catalogRes.value.items);
+        }
+        if (rewardsRes.status === 'fulfilled' && rewardsRes.value?.records?.length) {
+          setRewards(rewardsRes.value.records);
+        }
+      } catch {
+        // Keep deterministic local economy fallback if live backend is unavailable
+      }
+    })();
+    return () => controller.abort();
+    // Hydrate once on mount / active service change
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [services, currentMember.id]);
 
   const evaluatedMissions = useMemo(
     () =>
@@ -569,6 +729,8 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
   };
 
   const toggleEventRegistration = (eventId: string) => {
+    const existingEvent = events.find((e) => e.id === eventId);
+    const willRegister = existingEvent ? !existingEvent.registered : true;
     setEvents((prev) =>
       prev.map((ev) => {
         if (ev.id !== eventId) return ev;
@@ -592,6 +754,15 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
         };
       })
     );
+    if (services.ryujin.mode === 'live') {
+      const numericId = Number(eventId.replace(/^ryujin-evt-/, ''));
+      if (Number.isFinite(numericId) && numericId > 0) {
+        void (willRegister
+          ? services.ryujin.registerForEvent(numericId)
+          : services.ryujin.withdrawFromEvent(numericId)
+        ).catch(() => undefined);
+      }
+    }
   };
 
   const toggleTrainingEnrollment = (sessionId: string) => {
@@ -814,6 +985,14 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
       status: 'Pending Review',
     };
     setMeritSubmissions((prev) => [item, ...prev]);
+    if (services.ryujin.mode === 'live') {
+      void services.ryujin
+        .submitMeritClaim({
+          title: questTitle,
+          proof: [proofReference.trim(), notes.trim()].filter(Boolean).join(' — '),
+        })
+        .catch(() => undefined);
+    }
     pushToast('now we wait.', `${questTitle} · queued for officer verification`, 'success');
   };
 
@@ -862,6 +1041,10 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
 
     if (target.secondarySeasonXp && target.rewardCurrency !== 'Season XP') {
       setSeasonXp((prev) => prev + target.secondarySeasonXp!);
+    }
+
+    if (services.economy.mode === 'live') {
+      void services.economy.claimMission(currentMember.id, missionId).catch(() => undefined);
     }
 
     pushToast('one less thing to do.', `${target.title} · ${formatMissionReward(target)}`, 'success');
@@ -1114,6 +1297,12 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
       };
       setDailyClaimHistory((prev) => [newRecord, ...prev]);
       setDailyClaimPhase('confirmed');
+      if (services.economy.mode === 'live') {
+        void services.economy.claimDailyReward(currentMember.id, cycleKey).catch(() => undefined);
+      }
+      if (services.ryujin.mode === 'live') {
+        void services.ryujin.dailyCheckIn().catch(() => undefined);
+      }
       pushToast(
         'daily reward claimed.',
         `+${tokenGain} zt · +${xpGain} xp confirmed for today.`,
@@ -1154,6 +1343,11 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
       amount: config.tokens,
       associatedItem: config.label,
     });
+    if (services.economy.mode === 'live') {
+      void services.economy
+        .claimStreakMilestone(currentMember.id, requiredDays)
+        .catch(() => undefined);
+    }
     pushToast(
       `${config.label} unlocked.`,
       `+${config.tokens.toLocaleString()} zt · +${config.xp.toLocaleString()} xp confirmed.`,
@@ -1171,6 +1365,15 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
       submittedAt: new Date().toISOString().slice(0, 10),
     };
     setLeaveRequests((prev) => [req, ...prev]);
+    if (services.ryujin.mode === 'live') {
+      void services.ryujin
+        .submitLeaveRequest({
+          start_date: startDate,
+          end_date: endDate,
+          reason: reason.trim(),
+        })
+        .catch(() => undefined);
+    }
     pushToast('Leave request recorded (Demo)', `${startDate} to ${endDate}`, 'success');
   };
 
@@ -1426,6 +1629,119 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
     pushToast('Evidence logged (Sanitized Demo)', label.trim(), 'success');
   };
 
+  // --- Multi-Developer Integration Helpers ---
+  const getMemberIdentity = (memberId: string): MemberExternalIdentity | null => {
+    const live = memberIdentities[memberId];
+    if (live) return live;
+    const member = members.find((m) => m.id === memberId);
+    if (!member) return null;
+    return buildFallbackExternalIdentity(member);
+  };
+
+  const updateMemberPrivacy = async (privacy: Partial<MemberPresencePrivacy>) => {
+    const updated = await services.presence.updatePrivacyPreferences(currentMember.id, privacy);
+    setMemberIdentities((prev) => {
+      const existing = prev[currentMember.id] ?? buildFallbackExternalIdentity(currentMember);
+      return {
+        ...prev,
+        [currentMember.id]: sanitizeExternalIdentity(
+          { ...existing, privacy: updated },
+          { isClassifiedRankX: currentMember.combatRank === 'X' }
+        ),
+      };
+    });
+  };
+
+  const linkRobloxIdentity = async (
+    robloxHandleOrId: string
+  ): Promise<{ ok: boolean; message?: string }> => {
+    const result = await services.presence.linkRobloxAccount({
+      memberId: currentMember.id,
+      robloxUsernameOrId: robloxHandleOrId,
+    });
+    if (result.ok && result.roblox?.username) {
+      const nextHandle = result.roblox.username;
+      setMembers((prev) =>
+        prev.map((m) =>
+          m.id === currentMember.id ? { ...m, robloxHandle: nextHandle } : m
+        )
+      );
+      setMemberIdentities((prev) => {
+        const existing = prev[currentMember.id] ?? buildFallbackExternalIdentity(currentMember);
+        return {
+          ...prev,
+          [currentMember.id]: sanitizeExternalIdentity(
+            { ...existing, roblox: result.roblox! },
+            { isClassifiedRankX: currentMember.combatRank === 'X' }
+          ),
+        };
+      });
+    }
+    return { ok: result.ok, message: result.message };
+  };
+
+  const unlinkRobloxIdentity = async () => {
+    await services.presence.unlinkRobloxAccount(currentMember.id);
+    setMembers((prev) =>
+      prev.map((m) => (m.id === currentMember.id ? { ...m, robloxHandle: '' } : m))
+    );
+    setMemberIdentities((prev) => {
+      const existing = prev[currentMember.id] ?? buildFallbackExternalIdentity(currentMember);
+      return {
+        ...prev,
+        [currentMember.id]: sanitizeExternalIdentity(
+          {
+            ...existing,
+            roblox: {
+              linkStatus: 'unlinked',
+              userId: null,
+              username: '',
+              displayName: null,
+              avatarUrl: null,
+              profileUrl: null,
+              presence: null,
+            },
+          },
+          { isClassifiedRankX: currentMember.combatRank === 'X' }
+        ),
+      };
+    });
+  };
+
+  const linkRyujinWebsiteAccount = async (
+    uid: string,
+    token: string
+  ): Promise<{ ok: boolean; message: string }> => {
+    if (!uid.trim() || !token.trim()) {
+      return { ok: false, message: 'Enter both your Zenyth UID and one-time link token.' };
+    }
+    try {
+      const res = await services.ryujin.linkWebsiteAccount({
+        uid: uid.trim(),
+        token: token.trim(),
+        website_account_id: currentMember.id,
+      });
+      if (res.linked) {
+        setMembers((prev) =>
+          prev.map((m) =>
+            m.id === currentMember.id ? { ...m, uid: res.uid, verified: true } : m
+          )
+        );
+        return { ok: true, message: `Linked credential ${res.uid}.` };
+      }
+      return { ok: false, message: 'Credential could not be linked.' };
+    } catch (err) {
+      return {
+        ok: false,
+        message: err instanceof Error ? err.message : 'Unable to link Ryujin account.',
+      };
+    }
+  };
+
+  const setSessionAuthToken = (token: string | null) => {
+    setInMemoryAuthToken(token);
+  };
+
   const value: PlatformContextValue = {
     activeRoute,
     activeCategory,
@@ -1534,6 +1850,15 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
     completeEvaluation,
     updateProvostCaseStatus,
     addProvostEvidence,
+    services,
+    integrationModes,
+    memberIdentities,
+    getMemberIdentity,
+    updateMemberPrivacy,
+    linkRobloxIdentity,
+    unlinkRobloxIdentity,
+    linkRyujinWebsiteAccount,
+    setSessionAuthToken,
   };
 
   return <PlatformContext.Provider value={value}>{children}</PlatformContext.Provider>;

@@ -3,9 +3,11 @@ import { usePlatform } from '../context/PlatformContext';
 import { DigitalMemberCard } from '../components/ui/DigitalMemberCard';
 import { Button, PageHeader, StatusText, Surface } from '../components/ui/Primitives';
 import { RankEmblem } from '../components/ui/RankEmblem';
+import { MemberPresenceSummary } from '../components/identity';
 
 export function ProfilePage() {
-  const { currentMember, matches, navigate, openAuth } = usePlatform();
+  const { currentMember, matches, navigate, openAuth, getMemberIdentity } = usePlatform();
+  const externalIdentity = getMemberIdentity(currentMember.id);
 
   return (
     <div className="space-y-6">
@@ -70,6 +72,8 @@ export function ProfilePage() {
               </span>
             </div>
           </div>
+
+          <MemberPresenceSummary identity={externalIdentity} variant="detailed" />
 
           <div className="grid grid-cols-3 gap-4 pt-3 border-t border-[var(--z-border)]">
             <div>

@@ -19,6 +19,8 @@ import {
   getThemeBackgroundStyle,
 } from '../economy/CosmeticSwatch';
 import { DirectoryPortrait } from './DirectoryPortrait';
+import { MemberPresenceSummary } from '../identity';
+import { usePlatform } from '../../context/PlatformContext';
 
 export interface MemberExpansionOrigin {
   cardRect: FlipRect | null;
@@ -60,6 +62,7 @@ export function MemberExpandedProfile({
   reducedMotion,
   onCloseComplete,
 }: MemberExpandedProfileProps) {
+  const { getMemberIdentity } = usePlatform();
   const [phase, setPhase] = useState<'entering' | 'open' | 'closing'>('entering');
   const [contentRevealed, setContentRevealed] = useState(false);
 
@@ -398,6 +401,12 @@ export function MemberExpandedProfile({
                   </>
                 )}
               </div>
+
+              <MemberPresenceSummary
+                identity={getMemberIdentity(member.id)}
+                variant="inline"
+                className="pt-1"
+              />
             </div>
           </div>
 
