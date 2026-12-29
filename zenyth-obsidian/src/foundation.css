@@ -1,0 +1,72 @@
+/* Shared palette, measures, type and print stock from the Home spread. */
+@font-face {
+  font-family: "Zenyth Editorial";
+  src: url("./assets/display-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 400 900;
+  font-display: swap;
+}
+:root {
+  color-scheme: dark;
+  --ground: #050505;
+  --paper: #0a0a0a;
+  --black: #020202;
+  --ink: #f1f1ef;
+  --silver: #c7c7c6;
+  --muted: #a1a1a1;
+  --quiet: #858585;
+  --cobalt: #6997ff;
+  --ice: #adcaf7;
+  --line: #ffffff20;
+  --edge: #ffffff36;
+  --surface: linear-gradient(156deg, #ffffff05, transparent 38%), rgb(3 3 3 / 0.49);
+  --reflection: linear-gradient(137deg, #ffffff1e, #ffffff0b 82%);
+  --rim: inset 0 1px 1px #ffffff24, inset 1px 0 1px #ffffff15, 0 2px 9px #0004;
+  --pane: blur(9px) saturate(0.8);
+  --sans: "Geist Variable", Arial, sans-serif;
+  --display: "Zenyth Editorial", serif;
+  --label: clamp(12px, 0.94vw, 14px);
+  --copy: clamp(15px, 1.15vw, 18px);
+  --heading: clamp(21px, 1.74vw, 28px);
+  --feature: clamp(32px, 3.25vw, 54px);
+  --title: clamp(74px, min(7.55vw, 11.9dvh), 118px);
+  --shell: min(89.7%, 1424px);
+  --gutter: clamp(30px, 4.6vw, 76px);
+  --inset: clamp(24px, 2.8vw, 44px);
+  --space: clamp(24px, 2.5vw, 40px);
+  --gap: 16px;
+  --radius: 22px;
+  --pill: 100px;
+  --ease: cubic-bezier(0.18, 0.75, 0.19, 1);
+  --spring: cubic-bezier(0.22, 1.38, 0.4, 1);
+  --quick: 200ms;
+  --settle: 380ms;
+  --drift: 1150ms;
+}
+@media (min-width: 1060px) and (max-height: 930px) {
+  :root {
+    --shell: min(89.7%, max(1040px, 156dvh), 1424px);
+  }
+}
+@media (max-width: 960px) {
+  :root {
+    --gutter: 25px;
+    --inset: 22px;
+    --title: 70px;
+  }
+}
+@media (max-width: 775px) {
+  :root {
+    --shell: min(560px, calc(100% - 36px));
+    --space: 22px;
+    --inset: 20px;
+    --gutter: 24px;
+    --title: clamp(52px, 13.6vw, 74px);
+  }
+}
+@media (max-width: 370px) {
+  :root {
+    --shell: calc(100% - 26px);
+    --inset: 16px;
+  }
+}

@@ -1,0 +1,1269 @@
+/* Home | A lead story and two compact columns of news. */
+.detail-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space) var(--gutter);
+}
+.detail-list article.feature {
+  grid-column: 1/-1;
+  padding-block: clamp(35px, 4vw, 72px);
+}
+.detail-list .feature > * {
+  max-width: 52%;
+}
+.detail-list .feature .caption {
+  color: var(--ice);
+}
+.subpage .detail-list article h2 {
+  margin: 10px 0 11px;
+  font-size: clamp(23px, 2.05vw, 33px);
+  font-weight: 635;
+}
+.subpage .detail-list article.feature h2 {
+  font-size: var(--feature);
+  line-height: 1.04;
+  letter-spacing: -0.043em;
+  font-weight: 700;
+  margin: 13px 0 16px;
+}
+.subpage .detail-list article:not(.feature) {
+  border: none;
+  padding-left: 3px;
+}
+.subpage .detail-list p {
+  max-width: min(100%, 56ch);
+}
+.subpage .detail-list .feature p {
+  max-width: min(51%, 53ch);
+}
+
+/* Schedule and single tournament */
+.schedule {
+  --date: clamp(75px, 7.5vw, 120px);
+}
+.event {
+  padding: 22px 2.3%;
+  display: grid;
+  grid-template-columns: 42% 1fr;
+  align-items: center;
+  gap: var(--space);
+}
+.event > div {
+  display: flex;
+  gap: var(--space);
+  align-items: center;
+}
+.event .calendar {
+  color: var(--ink);
+  border: 0;
+  background: transparent;
+  font-weight: 680;
+  font-size: clamp(32px, 2.7vw, 45px);
+  letter-spacing: -0.055em;
+  height: auto;
+  width: var(--date);
+  line-height: 1;
+  gap: 5px;
+}
+.event .calendar small {
+  font-size: var(--label);
+  letter-spacing: 0.14em;
+  color: var(--silver);
+  font-weight: 560;
+}
+.event .event-name {
+  font-weight: 615;
+  letter-spacing: -0.03em;
+  line-height: 1.16;
+  font-size: var(--heading);
+}
+.event .event-name time {
+  margin-top: 6px;
+  font-size: var(--copy);
+  color: var(--silver);
+  font-weight: 435;
+  letter-spacing: -0.015em;
+}
+.event.feature {
+  background: var(--black);
+  display: block;
+  margin-bottom: 9px;
+  padding-block: clamp(35px, 3.8vw, 60px);
+  padding-inline: 2.3%;
+}
+.event.feature .calendar {
+  font-size: clamp(62px, 6vw, 96px);
+  gap: 3px;
+}
+.event.feature .calendar small {
+  font-size: clamp(17px, 1.55vw, 24px);
+  color: var(--ice);
+}
+.event.feature .event-name {
+  font-size: var(--feature);
+  font-weight: 690;
+  letter-spacing: -0.041em;
+}
+.event.feature .event-name time {
+  font-size: clamp(18px, 1.45vw, 23px);
+  font-weight: 505;
+}
+.event.feature > div,
+.event.feature p {
+  max-width: 60%;
+}
+.event.feature p {
+  margin: 12px 0 0 calc(var(--date) + var(--space));
+  max-width: min(44%, 51ch);
+}
+.event.feature + .event {
+  border: 0;
+}
+.timezone {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+[data-page="Tournaments"] .event.feature {
+  padding-block: clamp(65px, 7.8vw, 120px);
+}
+[data-page="Tournaments"] .event.feature .event-name {
+  font-size: clamp(40px, 4.35vw, 66px);
+}
+
+/* Two-column editorial spreads for the activity and quest feeds */
+.subpage:is([data-page="Activity"], [data-page="Quests"]) {
+  display: grid;
+  grid-template-columns: minmax(0, 39fr) minmax(0, 55fr);
+  gap: var(--gutter);
+  align-items: start;
+  padding-top: clamp(50px, 9vh, 110px);
+}
+:is([data-page="Activity"], [data-page="Quests"]) .page-title {
+  --fade: linear-gradient(#000 85%, transparent);
+  align-self: stretch;
+  margin-bottom: 0;
+}
+.activity-stream .feed-row {
+  min-height: clamp(88px, 7.5vw, 115px);
+  gap: clamp(14px, 1.6vw, 25px);
+  font-size: clamp(17px, 1.55vw, 24px);
+  letter-spacing: -0.028em;
+  line-height: 1.35;
+  color: #b7b7b7;
+}
+.activity-stream .feed-row strong {
+  font-weight: 645;
+  color: var(--ink);
+}
+.activity-stream .avatar {
+  width: clamp(49px, 4.4vw, 68px);
+}
+.activity-stream time {
+  font-size: clamp(13px, 1.1vw, 16px);
+  letter-spacing: -0.01em;
+}
+
+/* Competitive | keep the ladder, opponents and filters in the foreground. */
+:is([data-page="Rankings"], [data-page="Challenges"]) .pair {
+  grid-template-columns: minmax(0, 56fr) minmax(0, 41fr);
+}
+[data-page="Rankings"] .choices {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  width: 100%;
+}
+[data-page="Rankings"] .choices button {
+  min-width: 0;
+  padding: 0;
+}
+.standing {
+  --fade: linear-gradient(100deg, transparent, #000 52%);
+}
+.highlight strong {
+  display: block;
+  font-size: clamp(88px, 9.6vw, 154px);
+  font-weight: 685;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  margin-left: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+.standing .highlight,
+.balance .highlight {
+  margin: 32px 0 14px;
+}
+.standing .btn {
+  margin-top: var(--space);
+}
+.standing p,
+.balance p,
+.rules-panel li {
+  text-shadow:
+    0 2px 5px #000,
+    0 1px 9px #000;
+}
+:is([data-page="Leaderboards"], [data-page="Members"], [data-page="Departments"]) .page-title {
+  --fade: linear-gradient(90deg, transparent, #000 28%, #000 82%, transparent);
+}
+[data-page="Leaderboards"] .panel > h2 {
+  font-size: var(--copy);
+  color: var(--silver);
+  margin: 22px 0 6px;
+}
+[data-page="Leaderboards"] .choices {
+  gap: 3px;
+}
+[data-page="Leaderboards"] .choices button {
+  padding-inline: clamp(14px, 2vw, 34px);
+}
+[data-page="Leaderboards"] .directory button {
+  padding: 10px 2%;
+}
+[data-page="Leaderboards"] .directory li:nth-child(-n + 3) button {
+  min-height: 78px;
+  font-size: clamp(18px, 1.65vw, 25px);
+}
+[data-page="Leaderboards"] .directory li:nth-child(n + 4) button {
+  min-height: 54px;
+  padding-block: 6px;
+}
+[data-page="Leaderboards"] .directory li:nth-child(n + 4) .avatar {
+  width: 34px;
+}
+.monogram {
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8em;
+}
+.monogram img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.record {
+  padding-block: 12px;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.record p {
+  margin-top: 5px;
+}
+.meme button,
+.meme img {
+  display: block;
+  width: 100%;
+  border-radius: 16px;
+}
+.meme img {
+  object-fit: contain;
+  max-height: 70dvh;
+}
+.meme small {
+  display: block;
+  margin-top: 12px;
+}
+.meme .text-link,
+.legend .text-link {
+  margin-top: 12px;
+}
+.event-extra .actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+@media (max-width: 600px) {
+  .subpage[data-page="Hall of Legends"] .choices button {
+    min-width: 0;
+    padding-inline: 5px;
+    font-size: 12px;
+  }
+  .subpage[data-page="Leaderboards"] .directory button {
+    gap: 7px;
+    font-size: 15px;
+  }
+  .subpage[data-page="Leaderboards"] .directory button > b {
+    min-width: 22px;
+    font-size: 18px;
+  }
+  .subpage[data-page="Leaderboards"] .directory .avatar {
+    width: 32px;
+  }
+  .subpage[data-page="Leaderboards"] .directory .aside {
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .subpage[data-page="Leaderboards"] .directory button > svg {
+    display: none;
+  }
+}
+[data-page="Leaderboards"] .directory li:first-child button {
+  min-height: 82px;
+  font-size: clamp(20px, 1.85vw, 28px);
+}
+[data-page="Leaderboards"] .directory li:first-child .avatar {
+  width: clamp(51px, 4.3vw, 65px);
+}
+[data-page="Leaderboards"] .directory button > b {
+  min-width: 58px;
+}
+[data-page="Leaderboards"] .directory li:nth-child(-n + 3) b {
+  font-size: clamp(22px, 2vw, 32px);
+  color: var(--ink);
+}
+[data-page="Leaderboards"] .directory li:first-child b,
+[data-page="Leaderboards"] .score:first-of-type b {
+  color: var(--ice);
+}
+[data-page="Leaderboards"] .directory[data-mode="merit"] .aside {
+  font-size: var(--copy);
+  font-weight: 570;
+}
+[data-page="Leaderboards"] .score {
+  min-height: 79px;
+}
+[data-page="Leaderboards"] .score b {
+  font-size: var(--heading);
+}
+[data-page="Challenges"] .opponent {
+  margin-top: 10px;
+  padding-inline: 14px;
+  border: 1px solid var(--line);
+  min-height: 70px;
+}
+[data-page="Challenges"] .opponent[aria-pressed="true"] {
+  border-color: #adcaf786;
+  box-shadow: none;
+}
+[data-page="Challenges"] .opponent > span:not(.avatar) {
+  font-size: 18px;
+  font-weight: 630;
+}
+[data-page="Challenges"] .panel > p {
+  margin-bottom: 22px;
+}
+[data-page="Challenges"] .actions {
+  margin-top: 24px;
+}
+.rules-panel {
+  --fade: linear-gradient(180deg, #000 8%, transparent 63%);
+}
+.rules {
+  list-style: decimal-leading-zero;
+  margin: 33px 0 7px 26px;
+}
+.rules li {
+  padding: 0 0 19px 12px;
+}
+.rules li::marker {
+  font-size: 0.85em;
+  font-weight: 540;
+  color: var(--ice);
+}
+
+/* Community | the same identity row at three densities */
+[data-page="Members"] .search {
+  width: clamp(330px, 39%, 480px);
+  margin-bottom: 24px;
+}
+:is([data-page="Members"], [data-page="Departments"]) .directory {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--gutter);
+}
+:is([data-page="Members"], [data-page="Departments"]) .directory li:nth-child(2) {
+  border-top: 0;
+}
+[data-page="Members"] .directory button {
+  min-height: clamp(83px, 7.6vw, 108px);
+  padding-inline: 13px;
+}
+[data-page="Members"] .directory .avatar {
+  width: clamp(50px, 4.7vw, 71px);
+}
+[data-page="Members"] .directory button.me,
+:is([data-page="Divisions"], [data-page="Departments"]) .directory button.me {
+  box-shadow: none;
+  background-image: none;
+}
+:is([data-page="Members"], [data-page="Divisions"], [data-page="Departments"]) .directory li:has(.me) {
+  border-color: var(--line);
+}
+[data-page="Divisions"] .pair {
+  gap: 18px;
+  align-items: stretch;
+}
+.division {
+  --fade: linear-gradient(180deg, #000 36%, transparent 99%);
+}
+.subpage .division {
+  padding: clamp(19px, 2.1vw, 33px);
+}
+.subpage .division h2 {
+  font-size: clamp(29px, 2.7vw, 42px);
+  letter-spacing: -0.038em;
+  margin-bottom: 26px;
+}
+.division .directory button {
+  padding-inline: 0;
+}
+[data-page="Departments"] .pair {
+  display: block;
+}
+.department {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 25% 1fr;
+  gap: 20px;
+}
+.subpage .department {
+  padding: 22px 0;
+  border-top: 1px solid var(--line);
+}
+.subpage .department h2 {
+  margin: 0;
+}
+.department .directory {
+  column-gap: 24px;
+}
+.department .directory button {
+  font-size: 16px;
+  gap: 12px;
+}
+.department .directory .aside {
+  font-size: 13px;
+}
+[data-page="Hall of Legends"] .pair {
+  gap: var(--gap);
+}
+.legend {
+  --fade: linear-gradient(0deg, transparent 6%, #000 24%, #000 78%, transparent);
+}
+.subpage .legend {
+  padding: clamp(22px, 2.55vw, 39px);
+}
+.subpage .legend h2 {
+  margin: 0 0 clamp(156px, 16.5vw, 238px);
+  color: white;
+  text-shadow: 0 1px 10px #000;
+  font-size: var(--heading);
+}
+.legend .directory button,
+.legend .directory button.me {
+  padding: 14px 0 0;
+  border-radius: 0;
+  border-top: 1px solid var(--edge);
+  font-size: clamp(21px, 2vw, 33px);
+  background: none;
+  box-shadow: none;
+}
+.legend .avatar {
+  width: clamp(52px, 5.2vw, 77px);
+}
+.legend .directory small {
+  font-size: var(--copy);
+}
+.legend .directory button:hover svg {
+  color: white;
+}
+
+/* Progression | balance, ledger, quests and season */
+:where([data-section="Progression"]):is([data-page="Overview"], [data-page="Merit"]) .pair {
+  grid-template-columns: minmax(0, 43fr) minmax(0, 52fr);
+}
+.balance {
+  --fade: linear-gradient(90deg, transparent 13%, #000 53%);
+}
+.subpage .balance {
+  min-height: clamp(320px, 29vw, 422px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.balance .highlight {
+  margin-top: auto;
+  padding-top: 32px;
+}
+.balance .highlight strong {
+  text-shadow:
+    0 1px 12px #000,
+    0 1px 28px #000;
+}
+.subpage .balance p {
+  font-size: var(--heading);
+  letter-spacing: -0.032em;
+  color: var(--ink);
+}
+.balance .text-link {
+  margin-top: 15px;
+}
+[data-page="Merit"] .score {
+  min-height: 79px;
+  font-size: clamp(16px, 1.48vw, 24px);
+  font-weight: 495;
+}
+[data-page="Merit"] .score b {
+  font-size: var(--heading);
+}
+[data-page="Merit"] .score:not(:last-child) b {
+  color: var(--ice);
+}
+.quest-row {
+  padding: 21px 0 25px;
+}
+.quest-row:first-child {
+  padding-top: 0;
+}
+.quest-row .caption {
+  margin-bottom: 6px;
+}
+.quest-row > div:not(.caption, .bar) {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  font-size: clamp(18px, 1.6vw, 25px);
+  line-height: 1.24;
+  font-weight: 575;
+  letter-spacing: -0.03em;
+}
+.quest-row b {
+  white-space: nowrap;
+  font-weight: 535;
+}
+.subpage .quest-row p {
+  margin-top: 6px;
+  font-size: clamp(14px, 1.08vw, 17px);
+}
+.bar {
+  background: #ffffff1c;
+  height: 5px;
+  margin-top: 16px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.bar i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--ink);
+  border-radius: inherit;
+  transform-origin: left;
+}
+.quest-row[data-completed="true"] .bar i {
+  background: var(--ice);
+}
+.quest-row[data-completed="true"] .caption {
+  color: var(--ice);
+}
+.quest-list .disclosure {
+  border-top: 1px solid var(--line);
+}
+.quest-list .disclosure button {
+  font-size: 18px;
+  font-weight: 550;
+}
+.quest-list .disclosure button svg {
+  margin-left: auto;
+}
+[data-page="Achievements"] .pair {
+  grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
+}
+.subpage .collection > h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.collection .score:first-of-type {
+  padding-top: 0;
+}
+.collection .score {
+  font-size: clamp(17px, 1.5vw, 24px);
+  gap: 18px;
+}
+.collection .score b {
+  font-weight: 475;
+  font-size: var(--copy);
+  color: var(--silver);
+}
+.collection .score:first-of-type b {
+  color: var(--ice);
+}
+.collection .score svg {
+  width: clamp(62px, 5.9vw, 92px);
+  height: auto;
+  aspect-ratio: 1;
+  padding: 16px;
+  border: 1px solid var(--edge);
+  border-radius: 18px;
+}
+.collection .score:nth-of-type(3) svg {
+  color: var(--muted);
+}
+.journey {
+  --fade: linear-gradient(90deg, transparent 15%, #000 72%);
+}
+.journey .timeline {
+  margin-top: 31px;
+}
+.journey .timeline li {
+  font-size: var(--copy);
+  line-height: 1.3;
+  text-shadow: 0 1px 6px #000;
+  padding-bottom: 21px;
+}
+.journey .timeline li:last-child {
+  padding-bottom: 0;
+}
+.subpage:is([data-page="Wars"], [data-page="Memes"], [data-page="Rewards"]) {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: var(--space);
+  min-height: min(68dvh, 780px);
+}
+:is([data-page="Wars"], [data-page="Memes"], [data-page="Rewards"]) .page-title {
+  position: static;
+  container-type: normal;
+  isolation: auto;
+  --fade: linear-gradient(transparent 4%, #000 24%, #000 76%, transparent 96%);
+  --title: clamp(82px, 9.35vw, 150px);
+}
+:is([data-page="Wars"], [data-page="Memes"], [data-page="Rewards"]) .empty {
+  margin: 0;
+  max-width: 40%;
+}
+
+/* Small desktops and tablets */
+@media (min-width: 776px) and (max-height: 800px) {
+  .subpage {
+    padding-top: 26px;
+    --space: 22px;
+  }
+  .directory button {
+    min-height: 58px;
+    padding-block: 7px;
+  }
+  [data-page="Members"] .directory button {
+    min-height: 77px;
+  }
+  .activity-stream .feed-row {
+    min-height: 78px;
+  }
+  .quest-row {
+    padding-block: 17px;
+  }
+  .quest-row:first-child {
+    padding-top: 0;
+  }
+  .subpage .legend h2 {
+    margin-bottom: clamp(140px, 22dvh, 202px);
+  }
+}
+@media (max-width: 1130px) {
+  .department .directory {
+    gap: 0 13px;
+  }
+  .department .directory button {
+    gap: 8px;
+  }
+  .department {
+    grid-template-columns: 21% 1fr;
+  }
+  .department .directory button > svg {
+    display: none;
+  }
+  .directory .aside {
+    font-size: 13px;
+  }
+  .directory button {
+    gap: 11px;
+  }
+  .event.feature .event-name {
+    font-size: clamp(27px, 3vw, 34px);
+  }
+}
+@media (max-width: 960px) {
+  .directory button {
+    gap: 10px;
+  }
+  .directory button > svg {
+    display: none;
+  }
+  [data-page="Members"] .directory button {
+    padding-inline: 5px;
+  }
+  [data-page="Members"] .directory .avatar {
+    width: 44px;
+  }
+  .directory .aside {
+    max-width: 38%;
+  }
+  .directory .aside[data-status]:before {
+    display: none;
+  }
+  .subpage .department {
+    display: block;
+    padding: 18px 0;
+  }
+  .subpage .department h2 {
+    margin-bottom: 8px;
+  }
+  .department .directory {
+    column-gap: 28px;
+  }
+  .subpage .balance {
+    min-height: 302px;
+  }
+  .event.feature > div {
+    max-width: 70%;
+  }
+  .event {
+    grid-template-columns: 45% 1fr;
+  }
+  .collection .score {
+    gap: 12px;
+    font-size: 16px;
+  }
+  .collection .score b {
+    font-size: 14px;
+  }
+  .subpage:is([data-page="Activity"], [data-page="Quests"]) {
+    grid-template-columns: minmax(0, 33fr) minmax(0, 60fr);
+  }
+  .activity-stream .feed-row {
+    --pop-size: 1.04;
+  }
+  .subpage .legend h2 {
+    margin-bottom: 130px;
+  }
+  .legend .directory .aside {
+    font-size: 12px;
+  }
+  .page-title h1 {
+    font-size: min(var(--title), calc(148cqw / var(--letters)));
+  }
+}
+@media (max-width: 775px) {
+  .subpage {
+    padding: 31px 0 6px;
+    min-height: 0;
+  }
+  .page-title .caption {
+    font-size: 11px;
+    margin-bottom: 7px;
+    gap: 8px;
+  }
+  .subpage .pair,
+  .subpage:is([data-page="Activity"], [data-page="Quests"]),
+  .subpage .detail-list,
+  .subpage:is([data-page="Members"], [data-page="Departments"]) .directory {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .subpage .pair {
+    gap: 30px;
+  }
+  .subpage .panel h2 {
+    margin-bottom: 13px;
+  }
+  .subpage .empty h2 {
+    margin-bottom: 7px;
+  }
+  .directory button {
+    min-height: 69px;
+    gap: 12px;
+    padding-inline: 6px;
+  }
+  .directory button > b {
+    min-width: 1.6em;
+  }
+  .directory button > svg {
+    display: block;
+  }
+  .directory .aside {
+    max-width: 36%;
+  }
+  .directory .aside[data-status]:before {
+    display: inline-block;
+  }
+  .choices {
+    width: 100%;
+    gap: 0;
+  }
+  .choices button {
+    min-height: 43px;
+    font-size: 14px;
+    flex: auto;
+  }
+  .search {
+    min-height: 48px;
+  }
+  .subpage .detail-list article.feature {
+    --fade: linear-gradient(90deg, transparent, #000 70%);
+    padding: var(--inset);
+  }
+  .detail-list .feature .caption {
+    max-width: 100%;
+    font-size: 11px;
+  }
+  .subpage .detail-list article.feature h2 {
+    max-width: 68%;
+    font-size: clamp(29px, 7.8vw, 38px);
+    text-wrap: balance;
+    text-shadow: 0 1px 12px #000;
+  }
+  .subpage .detail-list .feature p {
+    max-width: 100%;
+    text-shadow:
+      0 1px 5px #000,
+      0 0 8px #000;
+  }
+  .subpage .detail-list article + article + article {
+    border-top: 1px solid var(--line);
+    padding-top: var(--space);
+  }
+  .schedule {
+    --date: 55px;
+    --space: 14px;
+  }
+  .event {
+    display: block;
+    padding: 20px 0;
+  }
+  .event p,
+  .event.feature p {
+    margin: 10px 0 0 calc(var(--date) + var(--space));
+    max-width: none;
+  }
+  .event .event-name time {
+    font-size: 14px;
+  }
+  .event.feature,
+  [data-page="Tournaments"] .event.feature {
+    padding: var(--inset);
+    --fade: linear-gradient(0deg, transparent, #000 90%);
+  }
+  .event.feature > div {
+    display: block;
+    max-width: none;
+  }
+  .event.feature .calendar {
+    width: fit-content;
+    align-items: start;
+    font-size: 56px;
+    margin-bottom: 20px;
+  }
+  .event.feature .calendar small {
+    font-size: 15px;
+  }
+  .event.feature .event-name,
+  [data-page="Tournaments"] .event.feature .event-name {
+    font-size: clamp(26px, 6.9vw, 38px);
+  }
+  .event.feature .event-name time {
+    font-size: 17px;
+  }
+  .event.feature p {
+    margin-left: 0;
+  }
+  :is([data-page="Activity"], [data-page="Quests"]) .page-title {
+    --fade: linear-gradient(transparent, #000 21%, #000 77%, transparent);
+  }
+  .activity-stream .feed-row {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 3px 14px;
+    padding: 17px 0;
+    min-height: 80px;
+  }
+  .activity-stream .avatar {
+    grid-row: span 2;
+    width: 48px;
+  }
+  .activity-stream time {
+    margin-left: 0;
+    grid-column: 2;
+  }
+  [data-page="Leaderboards"] .choices button {
+    padding-inline: 7px;
+    font-size: 14px;
+  }
+  [data-page="Leaderboards"] .directory button > b {
+    min-width: 36px;
+  }
+  [data-page="Leaderboards"] .directory button {
+    padding-inline: 4px;
+  }
+  [data-page="Leaderboards"] .directory li:first-child .avatar {
+    width: 44px;
+  }
+  [data-page="Leaderboards"] .directory li:first-child button {
+    font-size: 18px;
+  }
+  [data-page="Leaderboards"] .directory li:first-child {
+    text-shadow: 0 1px 5px #000;
+  }
+  .standing .highlight {
+    margin: 19px 0 9px;
+  }
+  .rules li {
+    padding-left: 7px;
+  }
+  .rules {
+    margin-top: 26px;
+  }
+  [data-page="Members"] .search {
+    width: 100%;
+    margin-bottom: 14px;
+  }
+  [data-page="Members"] .directory button {
+    min-height: 75px;
+  }
+  .subpage:is([data-page="Members"], [data-page="Departments"]) .directory li + li {
+    border-top: 1px solid var(--line);
+  }
+  [data-page="Divisions"] .pair {
+    gap: 15px;
+  }
+  .subpage .division {
+    padding: 18px;
+  }
+  .subpage .division h2 {
+    margin-bottom: 17px;
+  }
+  .subpage .legend h2 {
+    margin-bottom: clamp(120px, 37vw, 190px);
+  }
+  .legend .directory button,
+  .legend .directory button.me {
+    font-size: 20px;
+  }
+  .legend .directory .avatar {
+    width: 45px;
+  }
+  .subpage .balance {
+    min-height: 232px;
+  }
+  .subpage .balance .highlight {
+    padding-top: 20px;
+    margin-bottom: 8px;
+  }
+  .balance .text-link {
+    margin-top: 5px;
+  }
+  .quest-row {
+    padding-block: 19px;
+  }
+  .quest-row:first-child {
+    padding-top: 0;
+  }
+  .collection .score {
+    padding-block: 15px;
+  }
+  .subpage:is([data-page="Wars"], [data-page="Memes"], [data-page="Rewards"]) {
+    justify-content: start;
+    padding-top: 36px;
+    padding-bottom: clamp(220px, 68vw, 360px);
+  }
+  :is([data-page="Wars"], [data-page="Memes"], [data-page="Rewards"]) .page-title {
+    --title: clamp(60px, 16vw, 100px);
+  }
+  :is([data-page="Wars"], [data-page="Memes"], [data-page="Rewards"]) .empty {
+    max-width: 100%;
+  }
+}
+@media (max-width: 470px) {
+  .directory button > svg {
+    display: none;
+  }
+  .directory .aside {
+    font-size: 12px;
+  }
+  .directory button {
+    gap: 9px;
+  }
+  .directory button > b {
+    min-width: 1.45em;
+  }
+  .directory .avatar {
+    width: 35px;
+  }
+  .directory .aside[data-status]:before {
+    margin-right: 5px;
+  }
+  .choices button {
+    padding: 0 4px;
+  }
+  [data-page="Leaderboards"] .directory button > b {
+    min-width: 30px;
+  }
+  [data-page="Leaderboards"] .choices button {
+    padding: 0 4px;
+    font-size: 13px;
+  }
+  [data-page="Leaderboards"] .directory li:first-child .avatar {
+    width: 37px;
+  }
+  .legend .directory button,
+  .legend .directory button.me {
+    font-size: 17px;
+  }
+  .legend .directory .aside {
+    max-width: 31%;
+  }
+  .legend .directory .avatar {
+    width: 40px;
+  }
+  .legend .directory small {
+    font-size: 13px;
+  }
+  .subpage .feature .btn {
+    font-size: 14px;
+  }
+}
+@media (max-width: 370px) {
+  .directory .aside[data-status]:before {
+    display: none;
+  }
+  .directory button {
+    gap: 7px;
+    font-size: 15px;
+  }
+  .directory .aside {
+    font-size: 11.5px;
+  }
+  .choices button {
+    font-size: 13px;
+  }
+  [data-page="Leaderboards"] .choices button {
+    font-size: 12px;
+  }
+  [data-page="Leaderboards"] .directory[data-mode="merit"] .aside {
+    font-size: 13px;
+  }
+  [data-page="Leaderboards"] .directory li:first-child button {
+    font-size: 16px;
+  }
+  .collection .score {
+    gap: 10px;
+    font-size: 15px;
+  }
+  .collection .score svg {
+    width: 46px;
+    padding: 9px;
+    border-radius: 13px;
+  }
+  .collection .score b {
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .subpage :is(.directory button, .opponent, .btn, .choices button, .close):is(:hover, :active),
+  .subpage :is(.directory button, .opponent):hover .avatar {
+    transform: none;
+    scale: 1;
+  }
+}
+
+.event > .event-details {
+  display: block;
+  min-width: 0;
+}
+.event-extra {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+.event-extra .actions {
+  margin: 0;
+}
+
+.subpage > :is(.choices, .search) {
+  margin-bottom: clamp(26px, 2.6vw, 42px);
+}
+.subpage[data-page="Departments"] > .search {
+  width: min(100%, 420px);
+}
+.department .record {
+  margin-top: 16px;
+  padding-block: 18px;
+}
+.department .record strong,
+.department .record .text-link {
+  font-size: var(--copy);
+  font-weight: 590;
+}
+.department .record p,
+.match > small,
+.competitor small,
+.war time {
+  font-size: clamp(13px, 1vw, 16px);
+  color: var(--silver);
+}
+.rules-panel > .caption {
+  margin-top: 28px;
+}
+.rules-panel .rules {
+  margin-top: 16px;
+}
+.duel {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.duel .avatar {
+  width: 52px;
+}
+.duel strong,
+.competitor strong {
+  font-weight: 590;
+  letter-spacing: -0.025em;
+}
+.duel strong {
+  font-size: clamp(20px, 1.8vw, 26px);
+}
+.duel p {
+  margin: 0;
+}
+.war {
+  display: grid;
+  gap: 8px;
+  padding-block: clamp(22px, 2vw, 32px);
+}
+.war strong {
+  font-size: clamp(32px, 3.6vw, 56px);
+  line-height: 1.06;
+  letter-spacing: -0.05em;
+}
+.war time,
+.competitor small {
+  color: var(--ice);
+}
+.war p {
+  margin: 0;
+}
+.subpage[data-page="Tournaments"] > .choices {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.subpage[data-page="Tournaments"] > .choices button {
+  white-space: nowrap;
+}
+.bracket {
+  --lane: clamp(30px, 4vw, 64px);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(min(260px, 100%), 1fr);
+  gap: var(--lane);
+  padding: 10px 1px 18px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.round,
+.matches {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.matches {
+  flex: 1;
+  justify-content: space-around;
+}
+.match {
+  position: relative;
+  border-radius: 20px;
+  background: linear-gradient(120deg, #ffffff0e, transparent 65%);
+  box-shadow:
+    inset 0 1px 1px #fff4,
+    inset 0 -1px 1px #ffffff25;
+  padding: 12px 18px;
+}
+.match > small {
+  display: block;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  margin-top: 6px;
+}
+.competitor {
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--silver);
+  overflow-wrap: anywhere;
+}
+.competitor strong {
+  color: var(--ink);
+  font-size: clamp(17px, 1.5vw, 22px);
+}
+.competitor small {
+  margin-left: auto;
+}
+.match[data-paired="true"]::after,
+.round + .round .match::before {
+  content: "";
+  position: absolute;
+  width: calc(var(--lane) / 2);
+  top: 50%;
+  left: 100%;
+  border-top: 1px solid #ffffff50;
+}
+.match[data-paired="true"]::after {
+  height: calc(50% + 9px);
+  border-right: 1px solid #ffffff50;
+  border-top-right-radius: 10px;
+}
+.match[data-paired="true"]:nth-child(even)::after {
+  transform-origin: top;
+  transform: scaleY(-1);
+}
+.round + .round .match::before {
+  left: calc(var(--lane) / -2);
+}
+.quest-list > .text-link[data-reveal] {
+  color: var(--ice);
+  margin: 0 0 12px;
+  font-size: clamp(14px, 1.12vw, 17px);
+}
+.meme img {
+  transition: filter 0.3s;
+}
+.meme button:hover img {
+  filter: brightness(1.13);
+}
+dialog:has(.meme) {
+  width: min(92vw, 960px);
+}
+.meme small {
+  color: var(--silver);
+  padding-inline: 4px;
+}
+.directory button > span:not(.aside, .avatar),
+.feed-row strong,
+.event-name,
+.record,
+.profile-links a {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 680px) {
+  .bracket {
+    grid-auto-flow: row;
+    gap: 24px;
+  }
+  .match::after,
+  .match::before {
+    display: none;
+  }
+  .subpage[data-page="Tournaments"] > .choices button {
+    flex-shrink: 0;
+  }
+  .event-extra .btn {
+    min-height: 42px;
+  }
+}

@@ -1,0 +1,264 @@
+@media (min-width: 1000px) and (max-height: 820px) {
+  .top {
+    padding-top: 19px;
+  }
+  .hero {
+    padding: 36px 0 38px;
+  }
+  .welcome h1 {
+    font-size: clamp(48px, 4.85vw, 64px);
+  }
+  .trial-line {
+    margin: 22px 0 17px;
+  }
+  .dock-wrap {
+    padding-bottom: 16px;
+  }
+}
+@media (max-width: 1050px) {
+  :root {
+    --gap: 13px;
+    --radius: 20px;
+  }
+  .shell {
+    width: 91%;
+  }
+  .hero {
+    padding: 48px 0 42px;
+  }
+  .feed-row .avatar {
+    width: 28px;
+  }
+  .nav-track a {
+    padding-inline: 15px;
+  }
+  .actions {
+    gap: 9px;
+  }
+  .btn {
+    font-size: 13.5px;
+    padding: 0 17px;
+  }
+}
+@media (max-width: 930px) {
+  .welcome h1 {
+    font-size: 5.45vw;
+  }
+  .welcome .btn {
+    font-size: 13px;
+    padding: 0 14px;
+    gap: 7px;
+  }
+  .btn svg {
+    width: 16px;
+    height: 16px;
+  }
+  .brand {
+    font-size: 15px;
+    gap: 8px;
+  }
+  .nav-track a {
+    font-size: 13px;
+    padding-inline: 13px;
+  }
+}
+@media (max-width: 775px) {
+  .shell {
+    width: min(92%, 560px);
+  }
+  .top {
+    flex-direction: column;
+    gap: 19px;
+    align-items: flex-start;
+    padding-top: max(21px, env(safe-area-inset-top));
+  }
+  .brand {
+    font-size: 15px;
+    gap: 8px;
+  }
+  .brand svg {
+    width: 29px;
+    height: 29px;
+  }
+  .subnav .nav-track a {
+    height: 38px;
+    font-size: 13px;
+    padding: 0 15px;
+  }
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 33px;
+    padding: 36px 0 22px;
+  }
+  .date {
+    font-size: 14px;
+  }
+  .welcome h1 {
+    font-size: clamp(41px, 10vw, 60px);
+    margin: 15px 0 12px;
+  }
+  .trial-line {
+    font-size: 14px;
+    gap: 8px;
+  }
+  .welcome .btn {
+    font-size: 14px;
+    padding-inline: 20px;
+    min-height: 47px;
+    gap: 8px;
+  }
+  .loading {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .feed-row .avatar {
+    width: 34px;
+  }
+  .dock .nav-track a {
+    padding-inline: 16px;
+  }
+}
+@media (max-width: 585px) {
+  :root {
+    --gap: 13px;
+    --radius: 19px;
+    scroll-padding-bottom: 108px;
+  }
+  .shell {
+    width: calc(100% - 40px);
+  }
+  .subnav .nav-track a {
+    font-size: 13px;
+    padding-inline: 13px;
+  }
+  .dock-wrap {
+    padding: 25px 12px max(13px, env(safe-area-inset-bottom));
+  }
+  .dock {
+    width: 100%;
+    max-width: 430px;
+    border-radius: 36px;
+  }
+  .dock .nav-track {
+    display: grid;
+    grid-template-columns: 0.85fr 1.1fr 1.06fr 1.06fr;
+    width: 100%;
+    padding: 5px;
+    gap: 0;
+  }
+  .dock .nav-track a {
+    height: 55px;
+    padding: 0;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 11px;
+    line-height: 1.2;
+  }
+  .dock .nav-track svg {
+    width: 20px;
+    height: 20px;
+  }
+  .dock .slider {
+    top: 5px;
+    bottom: 5px;
+  }
+  .welcome h1 {
+    font-size: clamp(38px, 10.6vw, 56px);
+  }
+  .welcome .actions {
+    gap: 9px;
+  }
+  .welcome .btn {
+    padding-inline: 0;
+    flex: 1;
+    font-size: clamp(12px, 3.45vw, 14px);
+  }
+  .welcome .primary {
+    flex: 1.17;
+  }
+  .event-name time,
+  .feed-row time,
+  .disclosure time {
+    font-size: 11px;
+  }
+  .panel h2 {
+    font-size: 19px;
+  }
+  .modal-body {
+    padding: 18px 16px 23px;
+  }
+  .modal-body h2 {
+    font-size: 20px;
+  }
+  dialog {
+    width: calc(100% - 24px);
+    border-radius: 22px;
+  }
+  footer.shell {
+    padding-bottom: calc(109px + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 430px) {
+  .subnav .nav-track {
+    gap: 0;
+  }
+  .subnav .nav-track a {
+    padding-inline: clamp(9px, calc(12vw - 35px), 13px);
+    font-size: 12.5px;
+  }
+  .welcome h1 {
+    font-size: 10.85vw;
+  }
+  .trial-line {
+    margin-top: 22px;
+    font-size: 13.5px;
+  }
+  .digits {
+    font-size: 16px;
+    gap: 6px;
+  }
+  .welcome .btn {
+    gap: 6px;
+  }
+}
+@media (max-width: 365px) {
+  .shell {
+    width: calc(100% - 28px);
+  }
+  .subnav .nav-track a {
+    font-size: 12px;
+  }
+  .trial-line {
+    font-size: 12px;
+    gap: 6px;
+  }
+  .digits {
+    gap: 5px;
+    font-size: 15px;
+  }
+  .welcome .btn {
+    font-size: 11.5px;
+    gap: 5px;
+  }
+  .dock-wrap {
+    padding-inline: 6px;
+  }
+  .dock .nav-track a {
+    font-size: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.001ms !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+  .btn:active,
+  .brand:hover svg {
+    translate: none;
+    scale: 1;
+    transform: none;
+  }
+}

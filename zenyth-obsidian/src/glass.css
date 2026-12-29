@@ -1,0 +1,443 @@
+/* One fixed plate, shared by every route. Rotate the framing for portrait screens. */
+.publication {
+  isolation: isolate;
+  min-height: 100dvh;
+}
+.optics {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+.world {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: #020309;
+}
+.world::before {
+  content: "";
+  position: absolute;
+  inset: -1.4%;
+  background: url("./assets/midnight.webp") center/100% 100% no-repeat;
+  opacity: 0.79;
+}
+.world::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 68% 67% at 49% 52%, #02030b18 22%, #01041339 74%, transparent);
+}
+@media (max-aspect-ratio: 1/1) {
+  .world::before {
+    width: 103dvh;
+    height: 103vw;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(90deg) scaleY(-1);
+    opacity: 0.68;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .world {
+    animation: current 32s ease-in-out infinite alternate;
+  }
+  @keyframes current {
+    from {
+      transform: scale(1.002);
+    }
+    to {
+      transform: scale(1.029) translate(-0.45%, 0.27%);
+    }
+  }
+}
+
+/* The lower layer refracts the real background. A masked upper layer catches
+   light on the same edge, so there's no secondary border. */
+@property --lens-x {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 18%;
+}
+@property --lens-y {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+@property --glint {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+#root [data-glass] {
+  --outset: 0px;
+  --blur: 0.32px;
+  --gleam: 0.055;
+  --px: 20%;
+  --py: 0%;
+  --pull-x: 0px;
+  --pull-y: 0px;
+  --spring-x: 0px;
+  --spring-y: 0px;
+  --glass-scale: 1;
+  --bend: brightness(1);
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  filter: none;
+  scale: 1;
+  translate: none;
+}
+#root [data-glass]::before,
+#root [data-glass]::after {
+  --lens-x: var(--px);
+  --lens-y: var(--py);
+  --glint: 0;
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  display: block;
+  inset: calc(-1 * var(--outset));
+  width: auto;
+  height: auto;
+  padding: 0;
+  border-radius: inherit;
+  border: none;
+  opacity: 1;
+  margin: 0;
+  mix-blend-mode: normal;
+  transform: none;
+  z-index: -2;
+  translate: var(--spring-x) var(--spring-y);
+  scale: var(--glass-scale);
+  transition:
+    --lens-x 0.37s var(--ease),
+    --lens-y 0.37s var(--ease),
+    --glint 0.45s,
+    translate 0.52s var(--spring),
+    scale 0.44s var(--spring),
+    box-shadow 0.35s;
+}
+#root [data-glass]::before {
+  mask: none;
+  background:
+    radial-gradient(
+      ellipse 230px 135px at var(--lens-x) var(--lens-y),
+      rgb(255 255 255 / calc(0.065 * var(--glint))),
+      transparent
+    ),
+    linear-gradient(145deg, rgb(255 255 255 / var(--gleam)), transparent 23%, transparent 81%, #ffffff08);
+  box-shadow:
+    inset 0 3px 6px -5px #fffb,
+    inset 2px 0 5px -4px #fff6,
+    inset -1px -3px 6px -5px #fff9,
+    0 6px 16px -6px #0008;
+  -webkit-backdrop-filter: blur(var(--blur));
+  backdrop-filter: blur(var(--blur));
+}
+@supports (backdrop-filter: url("#glass")) {
+  #root [data-glass]::before {
+    backdrop-filter: var(--bend) blur(var(--blur));
+  }
+  /* Soften text scrolling behind the dock before bending the image, keeping the lip sharp. */
+  #root nav.dock::before {
+    backdrop-filter: blur(var(--blur)) var(--bend) blur(0.45px);
+  }
+}
+#root [data-glass]::after {
+  z-index: -1;
+  padding: 1px;
+  background:
+    radial-gradient(
+      ellipse 185px 125px at var(--lens-x) var(--lens-y),
+      rgb(255 255 255 / calc(0.86 * var(--glint))),
+      transparent
+    ),
+    linear-gradient(
+      151deg,
+      #ffffffef 0%,
+      #ffffff4f 16%,
+      #ffffff1c 38%,
+      #ffffff14 63%,
+      #ffffff5a 93%,
+      #fffd
+    );
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+#root [data-glass]:focus-within::after {
+  --glint: 0.6;
+}
+#root [data-glass="sheet"] {
+  --outset: min(1.2vw, 18px);
+  border-radius: var(--radius);
+}
+#root [data-glass="sheet"]::before {
+  --gleam: 0.045;
+}
+.subpage .panel:not([data-glass])::before,
+.subpage .panel:not([data-glass])::after {
+  content: none;
+}
+#root :is(.department, .event:not(.feature))[data-glass] {
+  border-radius: var(--radius);
+}
+#root :is(.department, .event:not(.feature))[data-glass]::before,
+#root :is(.department, .event:not(.feature))[data-glass]::after {
+  inset: 4px calc(-1 * min(1.2vw, 18px));
+}
+#root .detail-list article[data-glass="sheet"] {
+  --outset: min(1vw, 14px);
+}
+#root .editorial-grid .accordion {
+  background: none;
+}
+#root [data-glass] :is(p, time, small, strong, span, b, h2, li, summary),
+#root .page-title,
+#root .welcome,
+#root .subpage .panel:not([data-glass]) {
+  text-shadow: 0 1px 4px #000c;
+}
+.editorial-grid time,
+.readings a,
+.directory button small,
+.caption,
+.note,
+.timezone {
+  color: #d1d5e0;
+}
+
+#root .stat-strip {
+  --gleam: 0.065;
+}
+#root .subpage .feature {
+  --gleam: 0.075;
+}
+#root .panel .event.feature,
+#root .detail-list article.feature {
+  --gleam: 0.065;
+}
+#root .subpage .panel .feature p,
+.subpage .panel p,
+.person p,
+.rules {
+  color: #d9dce7;
+}
+#root .publication .dock-wrap {
+  background: linear-gradient(transparent, #0003 80%, #0005);
+}
+#root nav.glass {
+  --gleam: 0.09;
+  --blur: 0.45px;
+}
+#root nav.dock {
+  --blur: 1.9px;
+}
+#root nav.glass .nav-track a {
+  color: #e4e8f2;
+  text-shadow:
+    0 1px 3px #000,
+    0 0 8px #000b;
+  translate: none;
+  background: none;
+}
+#root nav.glass .nav-track a[aria-current] {
+  color: white;
+}
+#root nav.glass .slider,
+#root .choices button[aria-pressed="true"] {
+  --lens-x: var(--px, 28%);
+  background:
+    radial-gradient(ellipse 72% 38% at var(--lens-x) 0%, #ffffff55, transparent),
+    linear-gradient(160deg, #ffffff33, #ffffff0e 36%, #ffffff14 69%, #ffffff30);
+  border-color: transparent;
+  box-shadow:
+    inset 0 1px 1px #fffb,
+    inset 1px 0 1px #fff4,
+    inset -1px -1px 1px #fff6,
+    inset 0 -3px 6px -4px #fff5,
+    0 2px 7px #0005;
+  backdrop-filter: brightness(1.12);
+  transition:
+    --lens-x 0.42s var(--ease),
+    translate 0.43s var(--spring),
+    scale 0.38s var(--spring);
+}
+#root .choices,
+#root .search {
+  --gleam: 0.07;
+}
+#root .nav-track a::before,
+#root .choices button[aria-pressed="false"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(ellipse at var(--px, 50%) var(--py, 50%), #ffffff23, #ffffff06);
+  opacity: 0;
+  transition:
+    opacity 0.28s,
+    translate 0.45s var(--spring);
+}
+.choices button {
+  position: relative;
+}
+#root .btn {
+  color: #f7faff;
+  --gleam: 0.11;
+}
+#root .btn.primary {
+  --gleam: 0.29;
+  color: #fff;
+}
+#root .btn.primary::after {
+  background-image: linear-gradient(145deg, #ffffffe0, #ffffff45 44%, #ffffffa3);
+}
+#root .btn:disabled {
+  opacity: 0.55;
+}
+#root .opponent[aria-pressed="true"] {
+  --gleam: 0.19;
+}
+#root .directory .aside[data-status],
+#root .collection .score b {
+  background: #ffffff08;
+  box-shadow:
+    inset 0 1px 1px #ffffff30,
+    inset 0 -1px 1px #ffffff1f;
+  color: #e6ecf9;
+}
+#root .medallion {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #ffffff0c;
+  box-shadow:
+    inset 1px 1px 1px #fff7,
+    inset -1px -1px 1px #ffffff42;
+}
+#root .medallion svg {
+  width: 50%;
+  height: 50%;
+  color: var(--ink);
+  padding: 0;
+  border: 0;
+  background: none;
+}
+#root .ledger details,
+#root .award,
+#root .editorial-grid .disclosure,
+#root .editorial-grid .feed-row,
+#root .readings a {
+  transition: background-color 0.3s;
+}
+#root .publication dialog {
+  background: transparent;
+  backdrop-filter: blur(4px);
+  border: none;
+  box-shadow:
+    inset 1px 1px 1px #fff8,
+    inset -1px -1px 1px #ffffff3b,
+    0 18px 70px #0007;
+}
+#root .modal-body {
+  background: none;
+}
+#root .publication dialog::backdrop {
+  background: #0008;
+  backdrop-filter: blur(3px);
+}
+footer.shell {
+  color: #d1d4e1;
+  text-shadow:
+    0 1px 3px #000,
+    0 1px 6px #000;
+}
+#root :is(.welcome.enter, .editorial-grid .enter, .promotion a strong) {
+  animation: none;
+}
+#root :is(.choices button, .opponent, .directory button, .close, .btn, .nav-track a):is(:hover, :active) {
+  scale: 1;
+  translate: none;
+}
+#root .welcome h1,
+.page-title h1,
+.stat-strip,
+.editorial-grid > .panel {
+  animation: none;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  #root [data-glass]:hover::before,
+  #root [data-glass]:hover::after {
+    --glint: 1;
+  }
+  #root [data-glass="button"]:not(:disabled):hover {
+    --spring-x: var(--pull-x);
+    --spring-y: var(--pull-y);
+    --glass-scale: 1.018;
+  }
+  #root .nav-track a:not([aria-current]):hover::before,
+  #root .choices button[aria-pressed="false"]:hover::before {
+    opacity: 1;
+    translate: var(--pull-x) var(--pull-y);
+  }
+  #root .nav-track:has(a[aria-current]:hover) .slider {
+    translate: var(--pull-x) var(--pull-y);
+    scale: 1.018;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #root [data-glass="button"]:not(:disabled):active {
+    --glass-scale: 0.964;
+  }
+  #root .nav-track:has(a:active) .slider {
+    scale: 0.965;
+  }
+}
+@media (max-width: 775px) {
+  #root nav.dock {
+    --blur: 2.5px;
+  }
+  #root [data-glass="sheet"] {
+    --outset: 10px;
+    border-radius: 21px;
+  }
+  #root .detail-list article[data-glass="sheet"] {
+    --outset: 9px;
+  }
+  #root .detail-list article + article + article::before,
+  #root .detail-list article + article + article::after {
+    top: calc(var(--space) - 9px);
+  }
+  #root :is(.department, .event:not(.feature))[data-glass]::before,
+  #root :is(.department, .event:not(.feature))[data-glass]::after {
+    inset: 4px -9px;
+  }
+
+  #root .world::after {
+    background: #01041430;
+  }
+}
+@media (max-width: 370px) {
+  #root [data-glass="sheet"] {
+    --outset: 7px;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  #root [data-glass]::before {
+    background: #0b0b0b;
+    backdrop-filter: none;
+  }
+  #root .world::before {
+    opacity: 0.22;
+  }
+}
